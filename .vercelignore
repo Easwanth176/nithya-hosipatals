@@ -1,0 +1,6 @@
+node_modules
+.logo-build
+.vscode
+.env*
+dist
+tools

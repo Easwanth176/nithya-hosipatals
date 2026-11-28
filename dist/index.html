@@ -295,6 +295,7 @@
           </g>
         </svg>
         <!-- building:end -->
+        <figure class="hero-photo" id="hero-photo" hidden><img alt="" fetchpriority="high"></figure>
         <button type="button" class="replay" id="replay" hidden data-i18n-aria="replay">
           <svg class="ico" aria-hidden="true"><use href="#i-replay"/></svg>
         </button>
@@ -392,7 +393,7 @@
         <h2 id="doctors-title" data-i18n="doc.title">Doctors</h2>
       </div>
       <button type="button" class="doctor" id="choose-doctor" aria-pressed="false">
-        <span class="cartoon"><svg><use href="#c-doctor"/></svg></span>
+        <span class="cartoon"><svg><use href="#c-doctor"/></svg><img class="doctor-photo" id="doctor-photo" alt="" hidden></span>
         <span class="doctor-text">
           <span class="doctor-name" data-i18n="doc.name">Dr Guntur Kiranmai</span>
           <span class="role" data-i18n="doc.role">Obstetrics and gynaecology</span>
@@ -401,6 +402,19 @@
           <span class="picked when-on" data-i18n="doc.on">Chosen for the consultation</span>
         </span>
       </button>
+    </section>
+
+    <section id="gallery" class="band" aria-labelledby="gallery-title" hidden>
+      <div class="band-intro">
+        <p class="kicker" data-i18n="gallery.kicker">Inside the hospital</p>
+        <h2 id="gallery-title" data-i18n="gallery.title">Gallery</h2>
+      </div>
+      <ul class="gallery" id="gallery-list"></ul>
+      <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+        <img alt="">
+        <p id="lightbox-caption"></p>
+        <button type="button" class="lightbox-close" data-i18n="gallery.close">Close</button>
+      </dialog>
     </section>
 
     <section id="consultation" class="band" aria-labelledby="consult-title">
@@ -441,6 +455,10 @@
         <fieldset id="panel-3" data-panel="3" hidden>
           <legend data-i18n="p3.legend">Who is the appointment for?</legend>
           <div class="fields">
+            <label class="hp" aria-hidden="true">
+              <span>Website</span>
+              <input name="website" type="text" tabindex="-1" autocomplete="off">
+            </label>
             <label>
               <span data-i18n="f.name">Full name</span>
               <input name="name" type="text" autocomplete="name">
@@ -462,7 +480,7 @@
           <button class="button" type="button" id="next" data-i18n="btn.next">Continue</button>
           <button class="button" type="submit" id="submit" hidden data-i18n="btn.review">Review request</button>
         </div>
-        <p class="fine"><span data-i18n="form.fine">Nothing is stored on this website. Your request reaches the hospital only when you send it on WhatsApp.</span> <a href="privacy.html" data-i18n="form.privacy">How these details are used</a></p>
+        <p class="fine"><span data-i18n="form.fine">When you send the request, your name, phone number and note are saved for the hospital’s reception team so they can call you back.</span> <a href="privacy.html" data-i18n="form.privacy">How these details are used</a></p>
       </form>
 
       <div id="request-done" class="done" hidden>
@@ -476,8 +494,10 @@
           <div><dt data-i18n="dt.phone">Phone</dt><dd data-field="phone"></dd></div>
           <div><dt data-i18n="dt.note">Note</dt><dd data-field="note"></dd></div>
         </dl>
-        <p data-i18n="done.text">WhatsApp opens with this message ready. Press send, and the hospital will confirm the time with you.</p>
+        <p data-i18n="done.text">Send the request and reception will call you to fix a time. You can also send it on WhatsApp.</p>
+        <p id="send-status" class="send-status" role="status" hidden></p>
         <div class="done-actions">
+          <button class="button" type="button" id="send-request" data-i18n="done.send">Send request</button>
           <a class="button button-wa" id="send-wa" href="#" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="done.wa">Send on WhatsApp</span></a>
           <a class="button button-ghost" href="tel:+919492735797"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n="done.call">Call instead</span></a>
           <button class="text-link" type="button" id="edit-request" data-i18n="done.edit">Edit the request</button>

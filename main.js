@@ -23,8 +23,16 @@ const copyButton = document.querySelector("#copy-address");
 const address = document.querySelector("#hospital-address");
 const langSwitch = document.querySelector("#lang-switch");
 const sendWa = document.querySelector("#send-wa");
+const sendRequest = document.querySelector("#send-request");
+const sendStatus = document.querySelector("#send-status");
+const heroArt = document.querySelector(".hero-art");
+const heroPhoto = document.querySelector("#hero-photo");
+const doctorPhoto = document.querySelector("#doctor-photo");
+const gallerySection = document.querySelector("#gallery");
+const galleryList = document.querySelector("#gallery-list");
+const lightbox = document.querySelector("#lightbox");
 
-const state = { step: 1, concern: 0, mode: "", slot: "", doctor: false, reached: 1, error: "", lang: "en" };
+const state = { step: 1, concern: 0, mode: "", slot: "", doctor: false, reached: 1, error: "", lang: "en", sent: "", sendResult: "", photos: null };
 
 function t(key, vars) {
   const value = (TEXT[state.lang] && TEXT[state.lang][key]) || TEXT.en[key] || key;
@@ -93,7 +101,68 @@ function applyLanguage(lang) {
   renderSummary();
   renderError();
   if (!done.hidden) renderDone();
+  renderSendStatus();
+  renderPhotos();
   try { localStorage.setItem("nithya-lang", state.lang); } catch (err) { /* storage may be blocked */ }
+}
+
+function caption(photo) {
+  return (state.lang === "te" && photo.caption_te) || photo.caption_en || "";
+}
+
+function setPhoto(img, photo, alt) {
+  if (img.getAttribute("src") !== photo.url) img.src = photo.url;
+  img.width = photo.width;
+  img.height = photo.height;
+  img.alt = alt;
+}
+
+function renderPhotos() {
+  if (!state.photos) return;
+  const { hero, doctor, gallery } = state.photos;
+  if (hero) {
+    setPhoto(heroPhoto.querySelector("img"), hero, caption(hero));
+    heroPhoto.hidden = false;
+    heroArt.classList.add("has-photo");
+  }
+  if (doctor) {
+    setPhoto(doctorPhoto, doctor, caption(doctor) || t("doc.name"));
+    doctorPhoto.hidden = false;
+    doctorButton.classList.add("has-photo");
+  }
+  galleryList.textContent = "";
+  gallery.forEach((photo) => {
+    const item = document.createElement("li");
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "gallery-item";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    setPhoto(img, photo, caption(photo));
+    open.append(img);
+    if (caption(photo)) {
+      const text = document.createElement("span");
+      text.textContent = caption(photo);
+      open.append(text);
+    }
+    open.addEventListener("click", () => {
+      setPhoto(lightbox.querySelector("img"), photo, caption(photo));
+      lightbox.querySelector("p").textContent = caption(photo);
+      lightbox.showModal();
+    });
+    item.append(open);
+    galleryList.append(item);
+  });
+  gallerySection.hidden = gallery.length === 0;
+}
+
+function renderSendStatus() {
+  sendStatus.hidden = !state.sendResult;
+  sendStatus.classList.toggle("is-error", state.sendResult === "failed");
+  if (state.sendResult === "sent") sendStatus.textContent = t("done.sent", { phone: field("phone") });
+  if (state.sendResult === "failed") sendStatus.textContent = t("done.failed");
+  sendRequest.hidden = state.sendResult === "sent";
 }
 
 langSwitch.addEventListener("click", () => applyLanguage(state.lang === "en" ? "te" : "en"));
@@ -250,10 +319,57 @@ form.addEventListener("submit", (event) => {
     return;
   }
   renderDone();
+  if (state.sent !== JSON.stringify(requestValues())) state.sendResult = "";
+  renderSendStatus();
   form.hidden = true;
   done.hidden = false;
   done.querySelector("h3").focus();
 });
+
+sendRequest.addEventListener("click", async () => {
+  const key = JSON.stringify(requestValues());
+  sendRequest.disabled = true;
+  sendRequest.textContent = t("done.sending");
+  try {
+    const res = await fetch("/api/public/consultation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        concern: state.concern ? TEXT.en[`care.${state.concern}.t`] : "",
+        mode: state.mode,
+        day: day.value,
+        slot: state.slot,
+        doctor: state.doctor ? TEXT.en["doc.name"] : "",
+        name: field("name"),
+        phone: field("phone"),
+        note: field("note"),
+        lang: state.lang,
+        website: field("website")
+      })
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    state.sent = key;
+    state.sendResult = "sent";
+  } catch (err) {
+    state.sendResult = "failed";
+  }
+  sendRequest.disabled = false;
+  sendRequest.textContent = t("done.send");
+  renderSendStatus();
+});
+
+lightbox.addEventListener("click", (event) => {
+  if (event.target === lightbox || event.target.closest(".lightbox-close")) lightbox.close();
+});
+
+fetch("/api/public/site-images")
+  .then((res) => (res.ok ? res.json() : null))
+  .then((photos) => {
+    if (!photos) return;
+    state.photos = photos;
+    renderPhotos();
+  })
+  .catch(() => { /* the drawings stay in place */ });
 
 edit.addEventListener("click", () => {
   done.hidden = true;

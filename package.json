@@ -1,5 +1,23 @@
 {
+  "name": "nithya-hospital",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node server.js",
+    "db:migrate": "node tools/db-migrate.js",
+    "user:create": "node tools/create-user.js"
+  },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
+    "@vercel/blob": "^2.9.0"
+  },
+  "overrides": {
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
     "jpeg-js": "^0.4.4",
     "omggif": "^1.0.10",
     "opentype.js": "^2.0.0",
